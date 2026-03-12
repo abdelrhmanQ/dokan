@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+
+<html dir="rtl" lang="ar">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>dokanlebs </title>
+<link href="style.css" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Ruwudu&amp;display=swap" rel="stylesheet"/>
+</head>
+<body>
+<!-- PRINT AREA (only shows on print) -->
+<div aria-hidden="true" class="print-area" id="printArea">
+<div class="invoice">
+<div class="invoice__header">
+<div>
+<div class="invoice__title">dokanlebs</div>
+<div class="invoice__sub" id="printDate">تاريخ الطباعة: --</div>
+</div>
+<div class="invoice__badge">فاتورة</div>
+</div>
+<div class="invoice__body">
+<div class="invoice__meta">
+<div class="invoice__meta-item">
+<div class="invoice__meta-label">كود الطلب</div>
+<div class="invoice__meta-value" id="printCode">--</div>
+</div>
+</div>
+<div class="invoice__divider"></div>
+<div class="invoice__row">
+<div class="invoice__label">اسم العميل</div>
+<div class="invoice__value" id="printName">--</div>
+</div>
+<div class="invoice__row">
+<div class="invoice__label">رقم التليفون</div>
+<div class="invoice__value" id="printPhone">--</div>
+</div>
+<div class="invoice__row">
+<div class="invoice__label">المحافظة</div>
+<div class="invoice__value" id="printGov">--</div>
+</div>
+<div class="invoice__row invoice__row--full">
+<div class="invoice__label">العنوان</div>
+<div class="invoice__value" id="printAddress">--</div>
+</div>
+<div class="invoice__divider"></div>
+<div class="invoice__total">
+<div class="invoice__total-label">الإجمالي</div>
+<div class="invoice__total-value" id="printPrice">--</div>
+</div>
+</div>
+</div>
+</div>
+<!-- APP -->
+<div class="app">
+<aside class="sidebar">
+<div class="brand">
+<div class="brand__logo"><img alt="logo" src="logo.jpg" style="width: 48px;"/></div>
+<div class="brand__text">
+<div class="brand__name">دكان لبس</div>
+<div class="brand__sub"></div>
+</div>
+</div>
+<nav class="nav">
+<button class="nav__item active" data-target="pageOrders">
+<span class="nav__icon">📦</span>
+<span>الطلبات</span>
+</button>
+<button class="nav__item" data-target="pageAdd">
+<span class="nav__icon">➕</span>
+<span>إضافة طلب</span>
+</button>
+<button class="nav__item" data-target="pageReports">
+<span class="nav__icon">📊</span>
+<span>التقارير</span>
+</button>
+</nav>
+<div class="sidebar__footer">
+<div class="mini-stats">
+<div class="mini-stats">
+<div class="mini-stats__item mini-stats__item--click" data-status="استلم">
+<div class="mini-stats__label">استلم</div>
+<div class="mini-stats__value"><span id="miniReceivedCount">0</span></div>
+<div class="mini-stats__list" id="miniReceivedList"></div>
+</div>
+<div class="mini-stats__item mini-stats__item--click" data-status="تحت الشحن">
+<div class="mini-stats__label">تحت الشحن</div>
+<div class="mini-stats__value"><span id="miniShippingCount">0</span></div>
+<div class="mini-stats__list" id="miniShippingList"></div>
+</div>
+<div class="mini-stats__item mini-stats__item--click" data-status="لم يستلم">
+<div class="mini-stats__label">لم يستلم</div>
+<div class="mini-stats__value"><span id="miniNotReceivedCount">0</span></div>
+<div class="mini-stats__list" id="miniNotReceivedList"></div>
+</div>
+</div>
+<div class="copyright">&gt; © Dokanlebs</div>
+</div>
+</div></aside>
+<main class="main">
+<header class="topbar">
+<div class="topbar__left">
+<h1 id="pageTitle">الطلبات</h1>
+<p class="muted" id="pageSubtitle">راجع الطلبات وغيّر الحالة واطبع الفاتورة</p>
+</div>
+<div class="topbar__right">
+<div class="searchbox">
+<span class="searchbox__icon">🔎</span>
+<input id="globalSearch" placeholder="دوّر باسم / تليفون / كود..." type="text"/>
+</div>
+</div>
+</header>
+<!-- ORDERS -->
+<section class="page active" id="pageOrders">
+<div class="card">
+<div class="card__header">
+<div>
+<div class="card__title">جدول الطلبات</div>
+<div class="muted">إدارة كاملة: عرض / تعديل الحالة / طباعة / حذف</div>
+</div>
+<div class="actions">
+<button class="btn btn--ghost" id="btnBackup" title="تحميل نسخة احتياطية (Backup) لكل البيانات">تحميل Backup</button>
+<button class="btn btn--ghost" id="btnRestore" title="استيراد Backup من ملف على جهازك">استيراد Backup</button>
+<input accept=".txt,.json,application/json,text/plain" hidden="" id="backupFile" type="file"/>
+<button class="btn btn--ghost" id="btnResetFilters">مسح الفلاتر</button>
+<button class="btn btn--danger" id="btnClearAllOrders" title="يمسح كل الطلبات من قاعدة البيانات">مسح كل الطلبات</button>
+</div>
+</div>
+<div class="filters">
+<div class="field">
+<label>فلترة بالحالة</label>
+<select id="filterStatus">
+<option value="">الكل</option>
+<option value="تحت الشحن">تحت الشحن</option>
+<option value="استلم">استلم</option>
+<option value="لم يستلم">لم يستلم</option>
+</select>
+</div>
+<div class="field">
+<label>فلترة بالمصدر</label>
+<select id="filterSource">
+<option value="">الكل</option>
+<option value="فيسبوك">فيسبوك</option>
+<option value="إنستجرام">إنستجرام</option>
+</select>
+</div>
+<div class="field">
+<label>فلترة بالمحافظة</label>
+<select id="filterGov">
+<option value="">الكل</option>
+</select>
+</div>
+<div class="field">
+<label>ترتيب</label>
+<select id="sortBy">
+<option value="newest">الأحدث الأول</option>
+<option value="oldest">الأقدم الأول</option>
+<option value="priceHigh">الأعلى سعر</option>
+<option value="priceLow">الأقل سعر</option>
+</select>
+</div>
+</div>
+<div class="table-wrap">
+<table class="table">
+<thead>
+<tr>
+<th>اسم العميل</th>
+<th>رقم التليفون</th>
+<th>المحافظة</th>
+<th>السعر</th>
+<th>المصدر</th>
+<th>حالة الطلب</th>
+<th>كود الأوردر</th>
+<th>وقت الطلب</th>
+<th>تعديلات</th>
+</tr>
+</thead>
+<tbody id="ordersTbody"></tbody>
+</table>
+</div>
+<div class="table-footer">
+<div class="muted" id="ordersCountText">0 طلب</div>
+</div>
+</div>
+</section>
+<!-- ADD ORDER -->
+<section class="page" id="pageAdd">
+<div class="card">
+<div class="card__header">
+<div>
+<div class="card__title">إضافة طلب جديد</div>
+<div class="muted">املأ البيانات وهنسجّل الطلب على طول</div>
+</div>
+</div>
+<form class="form" id="addOrderForm">
+<div class="form__grid">
+<div class="field">
+<label>اسم العميل :</label>
+<input id="customerName" placeholder="اسم العميل" required="" type="text"/>
+</div>
+<div class="field">
+<label>رقم التليفون :</label>
+<input id="phoneNumber" placeholder="رقم العميل" required="" type="tel"/>
+<div class="field__below">
+  <button class="mini-btn" id="btnAddPhone" type="button">+ إضافة رقم</button>
+</div>
+<div class="extras" id="extraPhones"></div>
+</div>
+<div class="field">
+<label>المحافظة :</label>
+<input id="governorate" placeholder="المحافظة" required="" type="text"/>
+</div>
+<div class="field">
+<label>السعر :</label>
+<input id="price" placeholder="السعر بالارقام او الاحرف" required="" type="text"/>
+</div>
+<div class="field">
+<label>كود الطلب :</label>
+<input id="orderCode" placeholder="كود الطلب" required="" type="text"/>
+<div class="field__below">
+  <button class="mini-btn" id="btnAddProduct" type="button">+ إضافة منتج آخر</button>
+</div>
+<div class="extras" id="extraCodes"></div>
+</div>
+<div class="field">
+<label>وقت الطلب :</label>
+<input id="orderTime" required="" type="datetime-local"/>
+</div>
+<div class="field field--full">
+<label>العنوان :</label>
+<input id="address" placeholder="العنوان بالتفصيل" required="" type="text"/>
+</div>
+<div class="field">
+<label>منصة الطلب :</label>
+<select id="source" required="">
+<option value="إنستجرام">إنستجرام</option>
+<option value="إنستجرام">اخرى</option>
+</select>
+</div>
+<div class="field">
+<label>حالة الطلب</label>
+<select id="status">
+<option value="تحت الشحن">تحت الشحن</option>
+<option value="استلم">استلم</option>
+<option value="لم يستلم">لم يستلم</option>
+</select>
+</div>
+</div>
+<div class="form__actions">
+<button class="btn" data-submit-mode="save" type="submit">حفظ</button>
+<button class="btn btn--ghost" data-submit-mode="print" type="submit">حفظ وطباعة</button>
+<button class="btn btn--ghost" id="btnGoOrders" type="button">روح للطلبات</button>
+</div>
+</form>
+</div>
+</section>
+<!-- REPORTS -->
+<section class="page" id="pageReports">
+<div class="card">
+<div class="card__header">
+<div>
+<div class="card__title">التقارير الشهرية</div>
+<div class="muted">تقرير بكل اللي اتباع ومين اشتراه خلال شهر محدد</div>
+</div>
+</div>
+<div class="report-controls">
+<div class="form__row">
+<label class="form__label" for="reportMonth">اختر الشهر</label>
+<input class="input" id="reportMonth" type="month"/>
+</div>
+<div class="actions">
+<button class="btn btn--primary" id="btnGenerateReport" type="button">عرض التقرير</button>
+<button class="btn" id="btnPrintReport" type="button">طباعة التقرير</button>
+</div>
+</div>
+<div class="table-wrap" id="reportWrap">
+<table class="table" id="reportTable">
+<thead>
+<tr>
+<th>كود المنتج</th>
+<th>السعر</th>
+<th>اليوم</th>
+<th>اسم العميل</th>
+</tr>
+</thead>
+<tbody></tbody>
+</table>
+<div class="muted" id="reportMeta" style="margin-top:10px;"></div>
+</div>
+</div>
+</section>
+<!-- (تم إزالة لوحة التحكم والإعدادات نهائيًا بناءً على الطلب) -->
+</main>
+</div>
+<!-- MODAL (View / Edit) -->
+<div aria-modal="true" class="modal-backdrop hidden" id="modalBackdrop" role="dialog">
+<div class="modal">
+<div class="modal__header">
+<div>
+<div class="modal__title">تفاصيل الطلب</div>
+<div class="muted small" id="modalOrderId">--</div>
+</div>
+<button aria-label="إغلاق" class="icon-btn" id="modalClose">✖</button>
+</div>
+<div class="modal__body" id="modalBody">
+<!-- filled by JS -->
+</div>
+<div class="modal__footer">
+<button class="btn btn--ghost" id="modalPrint">طباعة الفاتورة</button>
+<button class="btn btn--danger" id="modalDelete">حذف الطلب</button>
+<button class="btn" id="modalSaveEdits">حفظ التعديلات</button>
+</div>
+</div>
+</div>
+<!-- CONFIRM MODAL -->
+<div aria-modal="true" class="modal-backdrop hidden" id="confirmBackdrop" role="dialog">
+<div class="modal confirm-modal">
+<div class="modal__header">
+<div>
+<div class="modal__title">تأكيد</div>
+<div class="muted small">لو سمحت أكد العملية</div>
+</div>
+<button aria-label="إغلاق" class="icon-btn" id="confirmClose">✖</button>
+</div>
+<div class="modal__body">
+<div class="confirm-message" id="confirmMessage">--</div>
+</div>
+<div class="modal__footer confirm-footer">
+<button class="btn btn--ghost" id="confirmNo">إلغاء</button>
+<button class="btn btn--danger" id="confirmYes">تأكيد</button>
+</div>
+</div>
+</div>
+<!-- TOASTS -->
+<div class="toasts" id="toasts"></div>
+<script src="script.js"></script>
+</body>
+</html>
